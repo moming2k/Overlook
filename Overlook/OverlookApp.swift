@@ -18,6 +18,7 @@ struct OverlookApp: App {
                 .environmentObject(appDelegate.kvmDeviceManager)
                 .environmentObject(appDelegate.quickPasteManager)
                 .environmentObject(appDelegate.agentServerManager)
+                .environmentObject(appDelegate.connectionPresetManager)
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unifiedCompact)
@@ -35,6 +36,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let kvmDeviceManager = KVMDeviceManager()
     let quickPasteManager = QuickPasteManager()
     let agentServerManager = AgentServerManager()
+    let connectionPresetManager = ConnectionPresetManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         agentServerManager.setup(inputManager: inputManager, kvmDeviceManager: kvmDeviceManager, webRTCManager: webRTCManager)
