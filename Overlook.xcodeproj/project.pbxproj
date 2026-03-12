@@ -33,6 +33,8 @@
 		01000020 /* QuickPasteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02000022 /* QuickPasteManager.swift */; };
 		01000021 /* QuickPasteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02000023 /* QuickPasteView.swift */; };
 		01000024 /* AgentServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02000024 /* AgentServerManager.swift */; };
+		01000025 /* MacroRecorderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02000025 /* MacroRecorderManager.swift */; };
+		01000026 /* MacroRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02000026 /* MacroRecorderView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +67,8 @@
 		02000022 /* QuickPasteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPasteManager.swift; sourceTree = "<group>"; };
 		02000023 /* QuickPasteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPasteView.swift; sourceTree = "<group>"; };
 		02000024 /* AgentServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentServerManager.swift; sourceTree = "<group>"; };
+		02000025 /* MacroRecorderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroRecorderManager.swift; sourceTree = "<group>"; };
+		02000026 /* MacroRecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroRecorderView.swift; sourceTree = "<group>"; };
 		03000001 /* Overlook.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Overlook.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -118,6 +122,8 @@
 				02000022 /* QuickPasteManager.swift */,
 				02000023 /* QuickPasteView.swift */,
 				02000024 /* AgentServerManager.swift */,
+				02000025 /* MacroRecorderManager.swift */,
+				02000026 /* MacroRecorderView.swift */,
 				02000003 /* Assets.xcassets */,
 				02000005 /* Overlook.entitlements */,
 			);
@@ -232,6 +238,8 @@
 				01000020 /* QuickPasteManager.swift in Sources */,
 				01000021 /* QuickPasteView.swift in Sources */,
 				01000024 /* AgentServerManager.swift in Sources */,
+				01000025 /* MacroRecorderManager.swift in Sources */,
+				01000026 /* MacroRecorderView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -18,6 +18,7 @@ struct OverlookApp: App {
                 .environmentObject(appDelegate.kvmDeviceManager)
                 .environmentObject(appDelegate.quickPasteManager)
                 .environmentObject(appDelegate.agentServerManager)
+                .environmentObject(appDelegate.macroRecorderManager)
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unifiedCompact)
@@ -35,9 +36,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let kvmDeviceManager = KVMDeviceManager()
     let quickPasteManager = QuickPasteManager()
     let agentServerManager = AgentServerManager()
+    let macroRecorderManager = MacroRecorderManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         agentServerManager.setup(inputManager: inputManager, kvmDeviceManager: kvmDeviceManager, webRTCManager: webRTCManager)
+        macroRecorderManager.setup(inputManager: inputManager, kvmDeviceManager: kvmDeviceManager)
         if UserDefaults.standard.bool(forKey: AgentServerManager.enabledDefaultsKey) {
             agentServerManager.start()
         }
