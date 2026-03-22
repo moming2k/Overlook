@@ -245,7 +245,7 @@ class InputManager: ObservableObject {
                     NotificationCenter.default.post(name: .overlookToggleCopyMode, object: nil)
                     return
                 }
-                if keyCode == 9 {
+                if keyCode == 9, modifiers.contains(.shift) {
                     prepareForLocalCommandShortcut()
                     suppressedKeyUps.insert(keyCode)
                     pasteClipboardToRemote()
