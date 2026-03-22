@@ -8,7 +8,8 @@ struct ContentView: View {
     @EnvironmentObject var ocrManager: OCRManager
     @EnvironmentObject var kvmDeviceManager: KVMDeviceManager
     @EnvironmentObject var quickPasteManager: QuickPasteManager
-    
+    @EnvironmentObject var connectionPresetManager: ConnectionPresetManager
+
     @State private var selectedDevice: KVMDevice?
     @State private var isConnected = false
     @State private var isOCRModeEnabled = false
@@ -31,6 +32,7 @@ struct ContentView: View {
     @State private var showingConnections = false
     @State private var didAutoOpenConnections = false
     @State private var showingQuickPaste = false
+    @State private var showingPresets = false
 
     @State private var pausedCaptureKeyboardWasEnabled: Bool?
     @State private var pausedCaptureMouseWasEnabled: Bool?
@@ -301,6 +303,9 @@ struct ContentView: View {
         .onChange(of: showingQuickPaste) { _, _ in
             updateInputCaptureForUIOverlays()
         }
+        .onChange(of: showingPresets) { _, _ in
+            updateInputCaptureForUIOverlays()
+        }
         .onChange(of: windowRef) { _, newValue in
             isFullscreen = newValue?.styleMask.contains(.fullScreen) ?? false
             showFullscreenControls = false
@@ -399,6 +404,24 @@ struct ContentView: View {
                     .help("Quick Paste")
                     .popover(isPresented: $showingQuickPaste, arrowEdge: .bottom) {
                         QuickPasteView()
+                    }
+
+                    Button(action: { showingPresets.toggle() }) {
+                        Image(systemName: "star.fill")
+                    }
+                    .help("Connection Presets")
+                    .popover(isPresented: $showingPresets, arrowEdge: .bottom) {
+                        ConnectionPresetView(onConnect: { preset in
+                            showingPresets = false
+                            let device = kvmDeviceManager.addManualDevice(
+                                host: preset.host,
+                                port: preset.port,
+                                type: .glinetComet
+                            )
+                            connectToDevice(device, password: preset.password.isEmpty ? nil : preset.password)
+                        })
+                        .environmentObject(connectionPresetManager)
+                        .environmentObject(kvmDeviceManager)
                     }
 
                     Button(action: { withAnimation(.easeInOut(duration: 0.2)) { showingSettings.toggle() } }) {
@@ -546,7 +569,7 @@ struct ContentView: View {
 
     @MainActor
     private func updateInputCaptureForUIOverlays() {
-        let overlayOpen = showingSettings || showingConnections || showingQuickPaste
+        let overlayOpen = showingSettings || showingConnections || showingQuickPaste || showingPresets
 
         if overlayOpen {
             if isInputCapturePausedForUI == false {
