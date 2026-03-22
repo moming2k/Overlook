@@ -31,6 +31,7 @@ struct ContentView: View {
     @State private var showingConnections = false
     @State private var didAutoOpenConnections = false
     @State private var showingQuickPaste = false
+    @State private var showingStatusHUD = false
 
     @State private var pausedCaptureKeyboardWasEnabled: Bool?
     @State private var pausedCaptureMouseWasEnabled: Bool?
@@ -206,6 +207,11 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+
+            // Status HUD floating overlay (below dimming/settings panels)
+            StatusHUDView(isVisible: $showingStatusHUD)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .allowsHitTesting(showingStatusHUD)
 
             if showingSettings || showingConnections {
                 Color.black.opacity(0.18)
@@ -400,6 +406,11 @@ struct ContentView: View {
                     .popover(isPresented: $showingQuickPaste, arrowEdge: .bottom) {
                         QuickPasteView()
                     }
+
+                    Button(action: { showingStatusHUD.toggle() }) {
+                        Image(systemName: showingStatusHUD ? "chart.bar.fill" : "chart.bar")
+                    }
+                    .help(showingStatusHUD ? "Hide Status HUD" : "Show Status HUD")
 
                     Button(action: { withAnimation(.easeInOut(duration: 0.2)) { showingSettings.toggle() } }) {
                         Image(systemName: "gearshape")
