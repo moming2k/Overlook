@@ -69,10 +69,23 @@ struct OCRResultView: View {
     @Binding var selectedText: String
     @Environment(\.dismiss) var dismiss
 
+    @State private var didAutoCopy: Bool = false
+    @State private var copyFeedback: String = ""
+    @State private var feedbackTask: Task<Void, Never>?
+
     var body: some View {
         VStack(spacing: 20) {
-            Text("Recognized Text")
-                .font(.headline)
+            HStack {
+                Text("Recognized Text")
+                    .font(.headline)
+                Spacer()
+                if !copyFeedback.isEmpty {
+                    Label(copyFeedback, systemImage: "checkmark.circle.fill")
+                        .font(.caption)
+                        .foregroundColor(.green)
+                        .transition(.opacity)
+                }
+            }
 
             ScrollView {
                 Text(selectedText)
@@ -86,10 +99,9 @@ struct OCRResultView: View {
             .cornerRadius(8)
 
             HStack {
-                Button("Copy") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(selectedText, forType: .string)
-                    dismiss()
+                Button(didAutoCopy ? "Copy Again" : "Copy") {
+                    OCRClipboardBridge.copyToClipboard(selectedText)
+                    showCopyFeedback()
                 }
 
                 Button("Close") {
@@ -99,5 +111,22 @@ struct OCRResultView: View {
         }
         .padding()
         .frame(width: 400, height: 300)
+        .onAppear {
+            // Auto-copy when the result sheet appears
+            if !selectedText.isEmpty {
+                OCRClipboardBridge.copyToClipboard(selectedText)
+                didAutoCopy = true
+                showCopyFeedback()
+            }
+        }
+    }
+
+    private func showCopyFeedback() {
+        copyFeedback = "Copied!"
+        feedbackTask?.cancel()
+        feedbackTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            withAnimation { copyFeedback = "" }
+        }
     }
 }

@@ -31,6 +31,8 @@ struct ContentView: View {
     @State private var showingConnections = false
     @State private var didAutoOpenConnections = false
     @State private var showingQuickPaste = false
+    @State private var ocrCopyAllStatus: String = ""
+    @State private var ocrCopyAllTask: Task<Void, Never>?
 
     @State private var pausedCaptureKeyboardWasEnabled: Bool?
     @State private var pausedCaptureMouseWasEnabled: Bool?
@@ -393,6 +395,17 @@ struct ContentView: View {
                     .disabled(!isConnected)
                     .help(isOCRModeEnabled ? "Disable OCR Selection (⌘⇧C)" : "Enable OCR Selection (⌘⇧C)")
 
+                    Button(action: { performOCRCopyAll() }) {
+                        if ocrCopyAllStatus == "Copying…" {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: ocrCopyAllStatus == "Copied!" ? "checkmark.clipboard.fill" : "doc.on.clipboard")
+                        }
+                    }
+                    .disabled(!isConnected || webRTCManager.currentFrame == nil)
+                    .help(ocrCopyAllStatus.isEmpty ? "OCR Copy All Text" : ocrCopyAllStatus)
+
                     Button(action: { showingQuickPaste.toggle() }) {
                         Image(systemName: "bolt.fill")
                     }
@@ -512,6 +525,25 @@ struct ContentView: View {
     @MainActor
     private func toggleOCR() {
         isOCRModeEnabled.toggle()
+    }
+
+    @MainActor
+    private func performOCRCopyAll() {
+        guard let pixelBuffer = webRTCManager.currentFrame else { return }
+        ocrCopyAllStatus = "Copying…"
+        ocrCopyAllTask?.cancel()
+        ocrCopyAllTask = Task { @MainActor in
+            let text = await OCRClipboardBridge.ocrAndCopy(pixelBuffer: pixelBuffer, ocrManager: ocrManager)
+            if let text, !text.isEmpty {
+                ocrCopyAllStatus = "Copied!"
+            } else {
+                ocrCopyAllStatus = "No text found"
+            }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if !Task.isCancelled {
+                ocrCopyAllStatus = ""
+            }
+        }
     }
 
     @MainActor
